@@ -1,10 +1,9 @@
 from sqlalchemy import Column, DateTime, CHAR
 from sqlalchemy.sql import func
 import uuid
-from app.core.database import Base
 
 
-class BaseEntity(Base):
+class BaseEntity:
     __tablename__ = None
 
     id = Column(CHAR(36), primary_key=True, index=True, default=lambda: str(uuid.uuid4()))

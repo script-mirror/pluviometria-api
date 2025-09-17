@@ -28,9 +28,10 @@ from sqlalchemy import (
     Column,
 )
 from app.core.base_entity import BaseEntity
+from app.core.database import Base
 
-
-class ${pascal_case}(BaseEntity):
+class ${pascal_case}(Base, BaseEntity):
+    __tablename__ = ${snake_case}
     pass
 EOL
 
@@ -114,7 +115,7 @@ from typing import List
 from app.modules.$module_name.schema import ${pascal_case}Create, ${pascal_case}Update, ${pascal_case}Response
 from app.modules.$module_name.service import ${pascal_case}Service
 from app.modules.$module_name.repository import ${pascal_case}Repository
-from app.core.database import get_db_session
+from app.core.database import get_db
 
 
 class ${pascal_case}Controller:
@@ -124,13 +125,13 @@ class ${pascal_case}Controller:
 
     def setup_routes(self):
         @self.router.get("/", response_model=List[${pascal_case}Response])
-        async def find_all(db_session: AsyncSession = Depends(get_db_session)):
+        async def find_all(db_session: AsyncSession = Depends(get_db)):
             repository = ${pascal_case}Repository(db_session)
             service = ${pascal_case}Service(repository)
             return await service.find_all()
 
         @self.router.get("/{id}", response_model=${pascal_case}Response)
-        async def find_by_id(id: str, db_session: AsyncSession = Depends(get_db_session)):
+        async def find_by_id(id: str, db_session: AsyncSession = Depends(get_db)):
             repository = ${pascal_case}Repository(db_session)
             service = ${pascal_case}Service(repository)
             result = await service.find_by_id(id)
@@ -139,13 +140,13 @@ class ${pascal_case}Controller:
             return result
 
         @self.router.post("/", response_model=${pascal_case}Response, status_code=201)
-        async def create(body: ${pascal_case}Create, db_session: AsyncSession = Depends(get_db_session)):
+        async def create(body: ${pascal_case}Create, db_session: AsyncSession = Depends(get_db)):
             repository = ${pascal_case}Repository(db_session)
             service = ${pascal_case}Service(repository)
             return await service.create(body)
 
         @self.router.put("/{id}", response_model=${pascal_case}Response)
-        async def update(id: str, body: ${pascal_case}Update, db_session: AsyncSession = Depends(get_db_session)):
+        async def update(id: str, body: ${pascal_case}Update, db_session: AsyncSession = Depends(get_db)):
             repository = ${pascal_case}Repository(db_session)
             service = ${pascal_case}Service(repository)
             result = await service.update(id, body)
@@ -154,7 +155,7 @@ class ${pascal_case}Controller:
             return result
 
         @self.router.delete("/{id}", status_code=204)
-        async def delete(id: str, db_session: AsyncSession = Depends(get_db_session)):
+        async def delete(id: str, db_session: AsyncSession = Depends(get_db)):
             repository = ${pascal_case}Repository(db_session)
             service = ${pascal_case}Service(repository)
             result = await service.delete(id)

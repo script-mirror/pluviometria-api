@@ -12,10 +12,9 @@ auth_scheme = HTTPBearer()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
-        await conn.run_sync(lambda metadata: Base.metadata.create_all(conn, checkfirst=True))
+        await conn.run_sync(lambda _: Base.metadata.create_all(bind=engine.sync_engine, checkfirst=True))
     yield
     await engine.dispose()
-    
 
 app = FastAPI(
     title=settings.app_name,
@@ -39,4 +38,3 @@ for router in routers:
             Depends(cognito.auth_required),
         ]
     )
-app.include_router(raw_rain_map_router, prefix="/api/v1")

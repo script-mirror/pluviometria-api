@@ -1,5 +1,8 @@
 uvicorn
 fastapi[standard]
 sqlalchemy[asyncio]
+fastapi_cognito
+pydantic
+pydantic_settings
 PyMySQL
 aiomysql

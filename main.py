@@ -12,7 +12,7 @@ auth_scheme = HTTPBearer()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(lambda metadata: Base.metadata.create_all(conn, checkfirst=True))
     yield
     await engine.dispose()
     

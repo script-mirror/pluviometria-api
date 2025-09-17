@@ -4,7 +4,7 @@ from sqlalchemy.ext.declarative import declarative_base
 from app.core.config import settings
 
 
-DATABASE_URL = f"mysql+aiomysql://{settings.db_user}:{settings.db_password}@{settings.db_host}:{settings.db_port}/chuva_vazao"
+DATABASE_URL = f"mysql+aiomysql://{settings.db_user}:{settings.db_password}@{settings.db_host}:{settings.db_port}/pluviometria"
 
 engine = create_async_engine(
     DATABASE_URL,

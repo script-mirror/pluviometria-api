@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     app_name: str = "API Pluviometria"
     version: str = "1.0.0"
-    app_prefix: str = "/api/v1"
+    app_prefix: str = "/pluv/api/v1"
     docs_url: str | None = None
     redoc_url: str | None = None
     openapi_url: str | None = None

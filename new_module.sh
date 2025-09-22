@@ -31,7 +31,7 @@ from app.core.base_entity import BaseEntity
 from app.core.database import Base
 
 class ${pascal_case}(Base, BaseEntity):
-    __tablename__ = ${snake_case}
+    __tablename__ = '${snake_case}'
     pass
 EOL
 
@@ -106,61 +106,91 @@ class ${pascal_case}Service(BaseService):
         return await self.repository.delete(id)
 EOL
 
+# Create dependencies.py
+cat > app/modules/$module_name/dependencies.py << EOL
+"""
+Dependencies for ${module_name} module.
+Contains dependency injection functions for services and repositories.
+"""
+
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.database import get_db
+from app.core.service_dependencies import create_service_dependency
+from app.modules.$module_name.service import ${pascal_case}Service
+from app.modules.$module_name.repository import ${pascal_case}Repository
+
+
+# Service dependency
+get_${snake_case}_service = create_service_dependency(${pascal_case}Service, ${pascal_case}Repository)
+
+
+# Repository dependency (if needed separately)
+async def get_${snake_case}_repository(db: AsyncSession = Depends(get_db)) -> ${pascal_case}Repository:
+    """Dependency that returns ${pascal_case}Repository instance"""
+    return ${pascal_case}Repository(db)
+EOL
+
 # Create controller.py
 cat > app/modules/$module_name/controller.py << EOL
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
-
+import logging
+from fastapi_restful.cbv import cbv
+from fastapi_restful.inferring_router import InferringRouter
 from app.modules.$module_name.schema import ${pascal_case}Create, ${pascal_case}Update, ${pascal_case}Response
 from app.modules.$module_name.service import ${pascal_case}Service
-from app.modules.$module_name.repository import ${pascal_case}Repository
-from app.core.database import get_db
+from app.modules.$module_name.dependencies import get_${snake_case}_service
 
+router = InferringRouter(tags=["${snake_case}"], prefix="/${kebab_case}")
 
+@cbv(router)
 class ${pascal_case}Controller:
     def __init__(self):
-        self.router = APIRouter(tags=["${snake_case}"], prefix="/${kebab_case}")
-        self.setup_routes()
+        self.logger = logging.getLogger(__name__)
 
-    def setup_routes(self):
-        @self.router.get("/", response_model=List[${pascal_case}Response])
-        async def find_all(db_session: AsyncSession = Depends(get_db)):
-            repository = ${pascal_case}Repository(db_session)
-            service = ${pascal_case}Service(repository)
-            return await service.find_all()
+    @router.get("/", response_model=List[${pascal_case}Response])
+    async def find_all(self, service: ${pascal_case}Service = Depends(get_${snake_case}_service)):
+        self.logger.info("Finding all ${snake_case}")
+        result = await service.find_all()
+        self.logger.info(f"Found {len(result)} ${snake_case}")
+        return result
 
-        @self.router.get("/{id}", response_model=${pascal_case}Response)
-        async def find_by_id(id: str, db_session: AsyncSession = Depends(get_db)):
-            repository = ${pascal_case}Repository(db_session)
-            service = ${pascal_case}Service(repository)
-            result = await service.find_by_id(id)
-            if not result:
-                raise HTTPException(status_code=404, detail="${pascal_case} not found")
-            return result
+    @router.get("/{id}", response_model=${pascal_case}Response)
+    async def find_by_id(self, id: str, service: ${pascal_case}Service = Depends(get_${snake_case}_service)):
+        self.logger.info(f"Finding ${snake_case} with id: {id}")
+        result = await service.find_by_id(id)
+        if not result:
+            self.logger.warning(f"${pascal_case} with id {id} not found")
+            raise HTTPException(status_code=404, detail="${pascal_case} not found")
+        self.logger.info(f"Found ${snake_case} with id: {id}")
+        return result
 
-        @self.router.post("/", response_model=${pascal_case}Response, status_code=201)
-        async def create(body: ${pascal_case}Create, db_session: AsyncSession = Depends(get_db)):
-            repository = ${pascal_case}Repository(db_session)
-            service = ${pascal_case}Service(repository)
-            return await service.create(body)
+    @router.post("/", response_model=${pascal_case}Response, status_code=201)
+    async def create(self, body: ${pascal_case}Create, service: ${pascal_case}Service = Depends(get_${snake_case}_service)):
+        self.logger.info("Creating new ${snake_case}")
+        result = await service.create(body)
+        self.logger.info(f"Created ${snake_case} with id: {result.id}")
+        return result
 
-        @self.router.put("/{id}", response_model=${pascal_case}Response)
-        async def update(id: str, body: ${pascal_case}Update, db_session: AsyncSession = Depends(get_db)):
-            repository = ${pascal_case}Repository(db_session)
-            service = ${pascal_case}Service(repository)
-            result = await service.update(id, body)
-            if not result:
-                raise HTTPException(status_code=404, detail="${pascal_case} not found")
-            return result
+    @router.put("/{id}", response_model=${pascal_case}Response)
+    async def update(self, id: str, body: ${pascal_case}Update, service: ${pascal_case}Service = Depends(get_${snake_case}_service)):
+        self.logger.info(f"Updating ${snake_case} with id: {id}")
+        result = await service.update(id, body)
+        if not result:
+            self.logger.warning(f"${pascal_case} with id {id} not found for update")
+            raise HTTPException(status_code=404, detail="${pascal_case} not found")
+        self.logger.info(f"Updated ${snake_case} with id: {id}")
+        return result
 
-        @self.router.delete("/{id}", status_code=204)
-        async def delete(id: str, db_session: AsyncSession = Depends(get_db)):
-            repository = ${pascal_case}Repository(db_session)
-            service = ${pascal_case}Service(repository)
-            result = await service.delete(id)
-            if not result:
-                raise HTTPException(status_code=404, detail="${pascal_case} not found")
+    @router.delete("/{id}", status_code=204)
+    async def delete(self, id: str, service: ${pascal_case}Service = Depends(get_${snake_case}_service)):
+        self.logger.info(f"Deleting ${snake_case} with id: {id}")
+        result = await service.delete(id)
+        if not result:
+            self.logger.warning(f"${pascal_case} with id {id} not found for deletion")
+            raise HTTPException(status_code=404, detail="${pascal_case} not found")
+        self.logger.info(f"Deleted ${snake_case} with id: {id}")
 
 
 ${snake_case}_controller = ${pascal_case}Controller()

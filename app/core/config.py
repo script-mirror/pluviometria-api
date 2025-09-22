@@ -2,9 +2,9 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    app_name: str = "API Middle"
-    version: str = "2.0.0"
-    app_prefix: str = "/api/v2"
+    app_name: str = "API Pluviometria"
+    version: str = "1.0.0"
+    app_prefix: str = "/api/v1"
     docs_url: str | None = None
     redoc_url: str | None = None
     openapi_url: str | None = None
@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     db_password: str
     aws_region: str
     cognito_userpool_id: str
+    aws_access_key_id: str
+    aws_secret_access_key: str
 
     class Config:
         env_file = ".env"

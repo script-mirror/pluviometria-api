@@ -6,7 +6,9 @@ from app.core.dependencies import cognito
 from app.core.config import settings
 from app.core.database import engine, Base
 from app.modules.raw_rain_map import router as raw_rain_map_router
+import logging
 
+logging.getLogger("uvicorn").handlers.clear()
 auth_scheme = HTTPBearer()
 
 @asynccontextmanager
@@ -28,6 +30,10 @@ app = FastAPI(
 routers = [
     raw_rain_map_router,
 ]
+
+@app.get("/")
+def health_check():
+    return {"status": "ok"}
 
 for router in routers:
     app.include_router(

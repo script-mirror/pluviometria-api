@@ -6,3 +6,6 @@ pydantic
 pydantic_settings
 PyMySQL
 aiomysql
+boto3
+fastapi_restful
+typing-inspect

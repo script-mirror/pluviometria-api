@@ -1,4 +1,4 @@
-from app.modules.raw_rain_map.controller import RawRainMapController
+from app.modules.raw_rain_map.controller import router
 
-router = RawRainMapController().router
+
 __all__ = ["router"]
